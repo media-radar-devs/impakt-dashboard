@@ -11,6 +11,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Términos", href: "/dashboard/terms" },
   { label: "Alertas", href: "/dashboard/notifications" },
   { label: "Noticias", href: "/dashboard/news" },
+  { label: "API", href: "/dashboard/api" },
 ];
 
 // `/dashboard` would prefix-match every sub-route, so it needs an exact check;
