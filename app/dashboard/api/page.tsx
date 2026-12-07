@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { fetchFromVarys, getSessionToken } from "../../lib/session";
 import { Card, PageHeader } from "../_components/ui";
 import AccessRequestForm from "./access-request-form";
-import KeysPanel from "./keys-panel";
+import ApprovedConsole from "./approved-console";
 import type { ApiConsoleSummary } from "./types";
 
 export const metadata: Metadata = { title: "API" };
@@ -59,12 +59,7 @@ export default async function ApiPage() {
           <AccessRequestForm />
         </Card>
       )}
-      {summary.status === "approved" && (
-        <Card>
-          <KeysPanel initialKeys={summary.keys} />
-        </Card>
-      )}
-      {/* Playground (Task 7) mounts here, wired to KeysPanel's onKeyCreated. */}
+      {summary.status === "approved" && <ApprovedConsole initialKeys={summary.keys} />}
     </div>
   );
 }
