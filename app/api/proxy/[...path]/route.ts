@@ -66,7 +66,9 @@ async function forward(request: NextRequest, ctx: RouteContext): Promise<NextRes
   }
 
   const responseText = await upstream.text();
-  return new NextResponse(responseText, {
+  // Null-body statuses (e.g. 204 from DELETE) must not carry a body, even an empty string.
+  const nullBody = upstream.status === 204 || upstream.status === 205 || upstream.status === 304;
+  return new NextResponse(nullBody ? null : responseText, {
     status: upstream.status,
     headers: { "content-type": upstream.headers.get("content-type") ?? "application/json" },
   });
