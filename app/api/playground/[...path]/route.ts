@@ -7,6 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { isAllowedPath } from "../../../dashboard/api/endpoints";
 import { SESSION_COOKIE } from "../../../lib/session";
+import { SESSION_MAX_AGE, getJwtExp } from "../../../lib/session-cookie";
 
 const VARYS_URL = process.env.VARYS_URL;
 
@@ -17,7 +18,12 @@ export async function GET(request: NextRequest, ctx: RouteContext): Promise<Next
     return NextResponse.json({ detail: "server_misconfigured" }, { status: 500 });
   }
   // The playground is only for logged-in users; the session is checked but never forwarded.
-  if (!request.cookies.get(SESSION_COOKIE)) {
+  // Cheap sanity check only: the dashboard has no JWT secret, so the signature is NOT
+  // verified (Varys does that for the user's data). We just reject tokens that can't be
+  // decoded or that expired beyond the refresh window (SESSION_MAX_AGE).
+  const token = request.cookies.get(SESSION_COOKIE)?.value;
+  const exp = token ? getJwtExp(token) : null;
+  if (exp === null || Date.now() / 1000 - exp > SESSION_MAX_AGE) {
     return NextResponse.json({ detail: "unauthorized" }, { status: 401 });
   }
 
@@ -34,7 +40,7 @@ export async function GET(request: NextRequest, ctx: RouteContext): Promise<Next
   const started = Date.now();
   let upstream: Response;
   try {
-    upstream = await fetch(`${VARYS_URL}/api/${subpath}${request.nextUrl.search}`, {
+    upstream = await fetch(`${VARYS_URL}/api/${path.map(encodeURIComponent).join("/")}${request.nextUrl.search}`, {
       method: "GET",
       headers,
       cache: "no-store",
