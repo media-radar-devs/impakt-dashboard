@@ -88,7 +88,10 @@ function ParamField({
         {param.required && <span className="text-impakt-red"> *</span>}
       </label>
       {control}
-      <p className="text-xs text-impakt-muted">{param.description}</p>
+      <p className="text-xs text-impakt-muted">
+        {param.description}
+        {param.type === "datetime" && " Hora local; se envía en UTC."}
+      </p>
     </div>
   );
 }
@@ -103,7 +106,7 @@ export default function Playground({ prefilledKey = "" }: { prefilledKey?: strin
   const [result, setResult] = useState<Result | null>(null);
   const [networkError, setNetworkError] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("curl");
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"idle" | "ok" | "error">("idle");
 
   // A freshly created key replaces the field unless the user already typed their own.
   const apiKey = keyEdited ? typedKey : prefilledKey || typedKey;
@@ -126,6 +129,7 @@ export default function Playground({ prefilledKey = "" }: { prefilledKey?: strin
     setGroup(g);
     setEndpointId(ENDPOINTS.find((e) => e.group === g)!.id);
     setValues({});
+    setCopied("idle");
     setResult(null);
     setNetworkError(null);
   }
@@ -133,6 +137,7 @@ export default function Playground({ prefilledKey = "" }: { prefilledKey?: strin
   function selectEndpoint(id: string) {
     setEndpointId(id);
     setValues({});
+    setCopied("idle");
     setResult(null);
     setNetworkError(null);
   }
@@ -169,9 +174,9 @@ export default function Playground({ prefilledKey = "" }: { prefilledKey?: strin
   async function copySnippet() {
     try {
       await navigator.clipboard.writeText(snippets[tab]);
-      setCopied(true);
+      setCopied("ok");
     } catch {
-      setCopied(false);
+      setCopied("error");
     }
   }
 
@@ -269,7 +274,10 @@ export default function Playground({ prefilledKey = "" }: { prefilledKey?: strin
                 key={`${endpoint.id}-${p.in}-${p.name}`}
                 param={p}
                 value={values[p.name] ?? ""}
-                onChange={(v) => setValues((prev) => ({ ...prev, [p.name]: v }))}
+                onChange={(v) => {
+                  setValues((prev) => ({ ...prev, [p.name]: v }));
+                  setCopied("idle");
+                }}
               />
             ))}
           </div>
@@ -313,7 +321,7 @@ export default function Playground({ prefilledKey = "" }: { prefilledKey?: strin
               type="button"
               onClick={() => {
                 setTab(t);
-                setCopied(false);
+                setCopied("idle");
               }}
               className={`rounded-md px-3 py-1 text-xs font-medium ${
                 tab === t
@@ -329,7 +337,7 @@ export default function Playground({ prefilledKey = "" }: { prefilledKey?: strin
             onClick={copySnippet}
             className="ml-auto rounded-md border border-impakt-border px-3 py-1 text-xs text-impakt-ink hover:bg-impakt-paper"
           >
-            {copied ? "Copiado" : "Copiar"}
+            {copied === "ok" ? "Copiado" : copied === "error" ? "No se pudo copiar" : "Copiar"}
           </button>
         </div>
         <pre className="overflow-auto rounded-md bg-impakt-paper p-3 text-xs text-impakt-ink">{snippets[tab]}</pre>

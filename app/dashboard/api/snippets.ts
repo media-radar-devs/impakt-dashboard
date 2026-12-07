@@ -6,17 +6,26 @@ import type { Endpoint } from "./endpoints";
 
 export type Snippets = { curl: string; javascript: string; python: string };
 
+// datetime-local yields local time without zone; the backend reads zoneless values as UTC,
+// so convert to an explicit UTC ISO string.
+function toQueryValue(type: string, value: string): string {
+  if (type !== "datetime" || value === "") return value;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toISOString();
+}
+
 function queryEntries(endpoint: Endpoint, values: Record<string, string>): [string, string][] {
   return endpoint.params
     .filter((p) => p.in === "query")
-    .map((p): [string, string] => [p.name, (values[p.name] ?? "").trim()])
+    .map((p): [string, string] => [p.name, toQueryValue(p.type, (values[p.name] ?? "").trim())])
     .filter(([, v]) => v !== "");
 }
 
 function resolvedPath(endpoint: Endpoint, values: Record<string, string>): string {
-  return endpoint.path.replace(/\{([^}]+)\}/g, (_, name: string) =>
-    encodeURIComponent((values[name] ?? "").trim()),
-  );
+  return endpoint.path.replace(/\{([^}]+)\}/g, (_, name: string) => {
+    const value = (values[name] ?? "").trim();
+    return value === "" ? `<${name}>` : encodeURIComponent(value);
+  });
 }
 
 /** Path (starting with "/", relative to /api) plus the query string, empty values omitted. */
