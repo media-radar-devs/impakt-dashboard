@@ -39,22 +39,24 @@ export default async function ApiPage() {
       {summary.status === "pending" && (
         <Card>
           <p className="text-sm text-impakt-ink">
-            Tu solicitud está en revisión. Te avisaremos cuando sea aprobada.
+            Tu solicitud está en revisión. Te avisaremos por Telegram si lo tienes vinculado; también puedes revisar esta página.
           </p>
         </Card>
       )}
       {summary.status === "rejected" && (
-        <Card>
+        <Card className="space-y-4">
           <p className="text-sm text-impakt-ink">
-            Tu solicitud no fue aprobada. Contáctanos si crees que es un error.
+            Tu solicitud no fue aprobada. Puedes enviar una nueva explicando mejor tu caso de uso.
           </p>
+          <AccessRequestForm />
         </Card>
       )}
       {summary.status === "revoked" && (
-        <Card>
+        <Card className="space-y-4">
           <p className="text-sm text-impakt-ink">
-            Tu acceso a la API fue revocado. Contáctanos para más información.
+            Tu acceso a la API fue revocado. Puedes enviar una nueva solicitud y la revisaremos.
           </p>
+          <AccessRequestForm />
         </Card>
       )}
       {summary.status === "approved" && (

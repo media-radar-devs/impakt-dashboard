@@ -25,6 +25,7 @@ export default function KeysPanel({ initialKeys, onKeyCreated }: Props) {
   const [keys, setKeys] = useState<ApiKey[]>(initialKeys);
   const [label, setLabel] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [copyError, setCopyError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [newKey, setNewKey] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -66,6 +67,7 @@ export default function KeysPanel({ initialKeys, onKeyCreated }: Props) {
       ]);
       setNewKey(api_key);
       setCopied(false);
+      setCopyError(null);
       setLabel("");
       onKeyCreated?.(api_key);
     } catch {
@@ -104,8 +106,9 @@ export default function KeysPanel({ initialKeys, onKeyCreated }: Props) {
     try {
       await navigator.clipboard.writeText(newKey);
       setCopied(true);
+      setCopyError(null);
     } catch {
-      setError("No pudimos copiar la clave. Selecciónala y cópiala a mano.");
+      setCopyError("No pudimos copiar la clave. Selecciónala y cópiala a mano.");
     }
   }
 
@@ -135,6 +138,7 @@ export default function KeysPanel({ initialKeys, onKeyCreated }: Props) {
               Listo
             </button>
           </div>
+          {copyError && <p className="text-sm text-impakt-red">{copyError}</p>}
         </Card>
       )}
 
